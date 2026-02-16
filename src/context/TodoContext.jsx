@@ -1,89 +1,48 @@
-import React, { createContext, useReducer, useEffect } from 'react';
+import { createContext, useEffect, useMemo, useState } from "react";
 
-const TodoContext = createContext();
-
-const todoReducer = (state, action) => {
-  switch (action.type) {
-    case 'SET_TODOS':
-      return action.payload;
-    case 'ADD_TODO':
-      return [...state, {
-        id: Date.now(),
-        text: action.payload,
-        completed: false,
-        createdAt: new Date().toISOString()
-      }];
-    case 'UPDATE_TODO':
-      return state.map(todo =>
-        todo.id === action.payload.id
-          ? { ...todo, text: action.payload.text }
-          : todo
-      );
-    case 'DELETE_TODO':
-      return state.filter(todo => todo.id !== action.payload);
-    case 'TOGGLE_TODO':
-      return state.map(todo =>
-        todo.id === action.payload
-          ? { ...todo, completed: !todo.completed }
-          : todo
-      );
-    case 'CLEAR_COMPLETED':
-      return state.filter(todo => !todo.completed);
-    default:
-      return state;
-  }
-};
+export const TodoContext = createContext(null);
 
 export const TodoProvider = ({ children }) => {
-  const [todos, dispatch] = useReducer(todoReducer, []);
-
-  // Load todos from localStorage on mount
-  useEffect(() => {
-    const savedTodos = localStorage.getItem('todos');
-    if (savedTodos) {
-      dispatch({ type: 'SET_TODOS', payload: JSON.parse(savedTodos) });
+  const [todos, setTodos] = useState(() => {
+    try {
+      const data = localStorage.getItem("todos");
+      return data ? JSON.parse(data) : [];
+    } catch {
+      return [];
     }
-  }, []);
+  });
 
-  // Save todos to localStorage whenever todos change
   useEffect(() => {
-    localStorage.setItem('todos', JSON.stringify(todos));
+    localStorage.setItem("todos", JSON.stringify(todos));
   }, [todos]);
 
-  const addTodo = (text) => {
-    dispatch({ type: 'ADD_TODO', payload: text });
+  const addTodo = (task) => {
+    const t = String(task || "").trim();
+    if (!t) return;
+    const id =
+      typeof crypto !== "undefined" && crypto.randomUUID
+        ? crypto.randomUUID()
+        : Date.now().toString();
+    setTodos((prev) => [...prev, { id, task: t, completed: false }]);
   };
 
-  const updateTodo = (id, text) => {
-    dispatch({ type: 'UPDATE_TODO', payload: { id, text } });
-  };
+  const toggleTodo = (id) =>
+    setTodos((prev) =>
+      prev.map((todo) =>
+        todo.id === id ? { ...todo, completed: !todo.completed } : todo
+      )
+    );
 
-  const deleteTodo = (id) => {
-    dispatch({ type: 'DELETE_TODO', payload: id });
-  };
+  const deleteTodo = (id) =>
+    setTodos((prev) => prev.filter((todo) => todo.id !== id));
 
-  const toggleTodo = (id) => {
-    dispatch({ type: 'TOGGLE_TODO', payload: id });
-  };
+  const clearCompleted = () =>
+    setTodos((prev) => prev.filter((t) => !t.completed));
 
-  const clearCompleted = () => {
-    dispatch({ type: 'CLEAR_COMPLETED' });
-  };
-
-  const value = {
-    todos,
-    addTodo,
-    updateTodo,
-    deleteTodo,
-    toggleTodo,
-    clearCompleted
-  };
-
-  return (
-    <TodoContext.Provider value={value}>
-      {children}
-    </TodoContext.Provider>
+  const value = useMemo(
+    () => ({ todos, addTodo, toggleTodo, deleteTodo, clearCompleted }),
+    [todos]
   );
-};
 
-export default TodoContext;
+  return <TodoContext.Provider value={value}>{children}</TodoContext.Provider>;
+};

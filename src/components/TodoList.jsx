@@ -1,45 +1,19 @@
-import React from 'react';
-import { useTodos } from '../hooks/useTodos';
-import TodoItem from './TodoItem';
+import { useTodos } from "../hooks/useTodos";
+import TodoItem from "./TodoItem";
 
-const TodoList = () => {
+export default function TodoList() {
   const { todos, clearCompleted } = useTodos();
 
-  const activeTodos = todos.filter(todo => !todo.completed);
-  const completedTodos = todos.filter(todo => todo.completed);
+  if (todos.length === 0) return <p>No todos yet.</p>;
 
   return (
-    <div className="todo-list">
-      {todos.length === 0 ? (
-        <p className="empty-message">No todos yet. Add one above!</p>
-      ) : (
-        <>
-          {activeTodos.length > 0 && (
-            <div className="active-todos">
-              <h3>Active Todos ({activeTodos.length})</h3>
-              {activeTodos.map(todo => (
-                <TodoItem key={todo.id} todo={todo} />
-              ))}
-            </div>
-          )}
-
-          {completedTodos.length > 0 && (
-            <div className="completed-todos">
-              <div className="completed-header">
-                <h3>Completed Todos ({completedTodos.length})</h3>
-                <button onClick={clearCompleted} className="clear-completed">
-                  Clear Completed
-                </button>
-              </div>
-              {completedTodos.map(todo => (
-                <TodoItem key={todo.id} todo={todo} />
-              ))}
-            </div>
-          )}
-        </>
-      )}
-    </div>
+    <>
+      <ul style={{ paddingLeft: 0, listStyle: "none", display: "grid", gap: 8 }}>
+        {todos.map((t) => (
+          <TodoItem key={t.id} todo={t} />
+        ))}
+      </ul>
+      <button onClick={clearCompleted}>Clear completed</button>
+    </>
   );
-};
-
-export default TodoList;
+}

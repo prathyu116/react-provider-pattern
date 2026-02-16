@@ -1,12 +1,8 @@
-import { useContext } from 'react';
-import TodoContext from '../context/TodoContext';
+import { useContext } from "react";
+import { TodoContext } from "../context/TodoContext";
 
-export const useTodos = () => {
-  const context = useContext(TodoContext);
-  
-  if (!context) {
-    throw new Error('useTodos must be used within a TodoProvider');
-  }
-  
-  return context;
-};
+export function useTodos() {
+  const ctx = useContext(TodoContext);
+  if (!ctx) throw new Error("useTodos must be used within a TodoProvider");
+  return ctx;
+}

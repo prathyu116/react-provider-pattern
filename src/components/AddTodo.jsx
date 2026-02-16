@@ -1,32 +1,25 @@
-import React, { useState } from 'react';
-import { useTodos } from '../hooks/useTodos';
+import { useState } from "react";
+import { useTodos } from "../hooks/useTodos";
 
-const AddTodo = () => {
-  const [text, setText] = useState('');
+export default function AddTodo() {
   const { addTodo } = useTodos();
+  const [task, setTask] = useState("");
 
-  const handleSubmit = (e) => {
+  const onSubmit = (e) => {
     e.preventDefault();
-    if (text.trim()) {
-      addTodo(text.trim());
-      setText('');
-    }
+    addTodo(task);
+    setTask("");
   };
 
   return (
-    <form onSubmit={handleSubmit} className="add-todo-form">
+    <form onSubmit={onSubmit} style={{ display: "flex", gap: 8 }}>
       <input
-        type="text"
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        placeholder="Add a new todo..."
-        className="todo-input"
+        value={task}
+        onChange={(e) => setTask(e.target.value)}
+        placeholder="Add a task..."
+        aria-label="Task"
       />
-      <button type="submit" className="add-button">
-        Add Todo
-      </button>
+      <button type="submit">Add</button>
     </form>
   );
-};
-
-export default AddTodo;
+}
